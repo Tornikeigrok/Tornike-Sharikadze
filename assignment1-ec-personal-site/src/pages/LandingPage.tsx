@@ -3,10 +3,12 @@ import { toast } from 'sonner'
 import { EDUCATION, EXPERIENCE, PROJECTS, SKILLS } from '../constants/resume'
 import { SOCIAL_LINKS } from '../constants/footer'
 import { fadeUp, heroContainer, heroItem, inView } from '../constants/animations'
+import { StarField } from '../components/StarField';
 
 export const LandingPage = () => {
   return (
-    <div className="bg-black pt-14 text-white sm:pt-[68px]">
+    <div className="isolate bg-black pt-14 text-white sm:pt-[68px]">
+      <StarField />
       <motion.section
         id="about"
         variants={heroContainer}
