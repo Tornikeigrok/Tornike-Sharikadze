@@ -24,7 +24,7 @@ export const LandingPage = () => {
           variants={heroItem}
           className="max-w-2xl text-4xl font-semibold tracking-tight md:text-5xl"
         >
-          Hi, I&apos;m Tornike — most people call me Toko.
+          Hi, I&apos;m Tornike —most people call me Toko.
         </motion.h1>
         <motion.p variants={heroItem} className="max-w-2xl text-neutral-400">
           I&apos;m a software engineer who builds full-stack applications with a
