@@ -15,20 +15,10 @@ export const EDUCATION = {
 }
 
 export const SKILLS = [
-  {
-    category: 'Languages & Frontend',
-    items: 'Java, JavaScript (ES6+), TypeScript, React, HTML5, CSS3, Tailwind',
-  },
-  {
-    category: 'Backend & Databases',
-    items:
-      'Spring Boot, Hibernate/JPA, Express, REST APIs, Sequelize, BullMQ, PostgreSQL, Redis, OpenAI API Integration, Multithreading',
-  },
-  {
-    category: 'Testing & Tools',
-    items:
-      'JUnit, Jest, Artillery, Git, GitHub, npm, REST API Testing, Integration Testing, Load Testing, CI/CD Fundamentals',
-  },
+  { category: 'Languages', items: ['Java', 'TypeScript', 'JavaScript', 'SQL'] },
+  { category: 'Backend & Data', items: ['Spring Boot', 'Hibernate/JPA', 'Node.js', 'Express', 'PostgreSQL', 'Redis', 'BullMQ'] },
+  { category: 'Frontend', items: ['React', 'Tailwind'] },
+  { category: 'Testing', items: ['JUnit', 'Jest', 'Artillery'] },
 ]
 
 export const EXPERIENCE = [
@@ -72,6 +62,7 @@ export const PROJECTS = [
   {
     name: 'Fault-Tolerant Job Processing System',
     description: 'Asynchronous job processing system built for high-volume, unreliable workloads.',
+    demo: true, // the hero's live simulation models this project
     period: '03/2026 – 03/2026',
     stack: ['Java', 'Spring Boot', 'PostgreSQL'],
     bullets: [

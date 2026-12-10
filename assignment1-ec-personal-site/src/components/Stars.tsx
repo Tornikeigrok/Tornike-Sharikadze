@@ -1,22 +1,8 @@
 import { useRef, useMemo } from "react";
-import {
-  makeCircle,
-  mouse,
-  COUNT,
-  RADIUS,
-  STRENGTH,
-  DIAGRAM_MIN_WIDTH,
-  PACKETS,
-  PACKET_SPEED,
-  buildDiagram,
-  routes,
-  pointOnRoute
-} from '../constants/stars';
+import { makeCircle, mouse, pulse, COUNT, RADIUS, STRENGTH } from '../constants/stars';
 import type { Points, PointsMaterial } from 'three';
 import { useFrame } from "@react-three/fiber";
-import { MathUtils, Matrix4, Vector3 } from 'three';
-
-const HALF_H = 5 * Math.tan(MathUtils.degToRad(30)) // half view height at z=0 from the camera's start (z=5, fov 60)
+import { Matrix4, Vector3 } from 'three';
 
 
 export const Stars = () => {
@@ -33,15 +19,8 @@ export const Stars = () => {
   const v = useMemo(() => new Vector3(), []);
   const inv = useMemo(() => new Matrix4(), []);
   const home = useMemo(() => new Vector3(), []);
-  const target = useMemo(() => new Vector3(), []);
-
-  const diagram = useMemo(buildDiagram, []);
-  const staticCount = diagram.length / 2;
-  const used = staticCount + PACKETS;
-  const stagger = useMemo(() => Float32Array.from({ length: used }, Math.random), [used]);
-  const p = useMemo(() => ({ x: 0, y: 0 }), []);
-
-  useFrame(({ camera, size, clock }, delta) => {
+  const fx = useMemo(() => ({ warp: 0, travel: 0 }), []); // smoothed warp amount, total distance flown
+  useFrame(({ camera, size }, delta) => {
     const t = 1 - Math.exp(-7 * delta)
     const pull = 1 - Math.exp(-4 * delta) // how fast stars drift to/from cursor
 
@@ -60,33 +39,15 @@ export const Stars = () => {
     // attraction: stars near the cursor (in screen space) get pulled toward it
     const aspect = size.width / size.height
 
-    // diagram: assembles ~0.5s after load, holds at the top, breaks apart over the first 30% of a screen of scroll
-    const time = clock.elapsedTime
-    const gather = MathUtils.clamp((time - 0.5) / 1.5, 0, 1)
-    const form = size.width >= DIAGRAM_MIN_WIDTH ? gather * (1 - MathUtils.smoothstep(scroll, 0, 0.3)) : 0
-    const diagW = 0.75 * HALF_H * aspect  // diagram spans ~37% of the screen width...
-    const diagX = 0.5 * HALF_H * aspect   // ...centered in the right half, clear of the hero copy
+    // load test: warp toward the camera
+    fx.warp += (pulse.load - fx.warp) * (1 - Math.exp(-2 * delta))
+    fx.travel += delta * fx.warp * 9
+    const back = camera.position.z - 20 // stars live in world z [back, back + 30); ones flying past the camera wrap to the back
 
     for (let i = 0; i < COUNT * 3; i += 3) {
-      home.set(base[i], base[i + 1], base[i + 2])
-      const k = i / 3
-      if (k < used && form > 0) {
-        if (k < staticCount) {
-          p.x = diagram[2 * k]
-          p.y = diagram[2 * k + 1]
-        } else {
-          // packet: loops along its route forever, each with its own head start
-          const j = k - staticCount
-          const route = routes[j % routes.length]
-          pointOnRoute(route, (time * PACKET_SPEED / route.len + stagger[k]) % 1, p)
-        }
-        // staggered so the diagram fills in gradually instead of all at once
-        const f = MathUtils.smoothstep(form * 1.5 - stagger[k] * 0.5, 0, 1)
-        target.set(diagX + p.x * diagW, p.y * diagW, 0).applyMatrix4(inv) // world -> star's local space
-        home.lerp(target, f)
-      }
-
-      v.copy(home).applyMatrix4(pts.matrixWorld).project(camera)
+      home.set(base[i], base[i + 1], base[i + 2]).applyMatrix4(pts.matrixWorld)
+      if (fx.travel) home.z = back + ((((home.z + fx.travel - back) % 30) + 30) % 30)
+      v.copy(home).project(camera)
       const dx = (mouse.x - v.x) * aspect
       const dy = mouse.y - v.y
       const d = Math.hypot(dx, dy)
@@ -96,7 +57,13 @@ export const Stars = () => {
         v.y += dy * f
         v.unproject(camera).applyMatrix4(inv) // back to the star's local space
       } else {
-        v.copy(home)
+        v.copy(home).applyMatrix4(inv)
+      }
+      if (Math.abs(v.z - positions[i + 2]) > 8) {
+        // just wrapped around: jump there instead of gliding back through the whole field
+        positions[i] = v.x
+        positions[i + 1] = v.y
+        positions[i + 2] = v.z
       }
       positions[i] += (v.x - positions[i]) * pull
       positions[i + 1] += (v.y - positions[i + 1]) * pull
@@ -108,7 +75,11 @@ export const Stars = () => {
     camera.lookAt(0, 0, camera.position.z - 10)
 
     // dim stars as you scroll so text stays readable
-    ;(ref.current!.material as PointsMaterial).opacity = 0.8 - scroll * 0.5
+    const mat = ref.current!.material as PointsMaterial
+    mat.opacity = 0.8 - scroll * 0.5
+    mat.size = 0.06 * (1 + fx.warp * 0.8)
+    // white -> icy blue while warping
+    mat.color.setRGB(1 - fx.warp * 0.45, 1 - fx.warp * 0.2, 1)
   })
 
   return (
