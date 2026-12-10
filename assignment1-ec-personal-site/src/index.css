@@ -15,3 +15,61 @@ body {
     transform: scaleY(0.05);
   }
 }
+
+.flow-dash {
+  stroke-dasharray: 2 7;
+  animation: flow-dash 1.2s linear infinite;
+}
+
+@keyframes flow-dash {
+  to {
+    stroke-dashoffset: -9;
+  }
+}
+
+
+/* contact pills: faint border at rest; on hover a crisp point of light orbits the border like a satellite */
+@property --comet-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@property --comet {
+  syntax: "<color>";
+  initial-value: transparent;
+  inherits: false;
+}
+
+.comet-pill {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(#000, #000) padding-box,
+    conic-gradient(from var(--comet-angle), transparent 0 78%, var(--comet) 96%, transparent 97%) border-box,
+    linear-gradient(#262626, #262626) border-box;
+  transition: --comet 300ms, color 150ms;
+  animation: comet-orbit 2.4s linear infinite;
+}
+
+.comet-pill:hover,
+.comet-pill:focus-visible {
+  --comet: #fff;
+}
+
+@keyframes comet-orbit {
+  to {
+    --comet-angle: 360deg;
+  }
+}
+
+/* slow, subtle shimmer on constellation star halos */
+.twinkle {
+  opacity: 0.08;
+  animation: twinkle 3s ease-in-out infinite;
+}
+
+@keyframes twinkle {
+  50% {
+    opacity: 0.22;
+  }
+}

@@ -1,9 +1,11 @@
 import { motion } from 'framer-motion'
 import { toast } from 'sonner'
-import { EDUCATION, EXPERIENCE, PROJECTS, SKILLS } from '../constants/resume'
+import { EDUCATION, EXPERIENCE, PROJECTS } from '../constants/resume'
 import { SOCIAL_LINKS } from '../constants/footer'
 import { fadeUp, heroContainer, heroItem, inView } from '../constants/animations'
 import { StarField } from '../components/StarField';
+import { SystemConsole } from '../components/SystemConsole';
+import { SkillConstellations } from '../components/SkillConstellations';
 
 export const LandingPage = () => {
   return (
@@ -14,8 +16,9 @@ export const LandingPage = () => {
         variants={heroContainer}
         initial="hidden"
         animate="visible"
-        className="mx-auto flex min-h-[calc(100svh-56px)] w-11/12 scroll-mt-14 flex-col justify-center gap-6 py-24 sm:min-h-[calc(100svh-68px)] sm:scroll-mt-[68px] md:w-10/12"
+        className="mx-auto grid min-h-[calc(100svh-56px)] w-11/12 scroll-mt-14 content-center items-center gap-14 py-24 sm:min-h-[calc(100svh-68px)] sm:scroll-mt-[68px] md:w-10/12 xl:grid-cols-[minmax(0,1fr)_minmax(0,560px)]"
       >
+        <div className="flex flex-col gap-6">
         <motion.p variants={heroItem} className="text-sm tracking-widest text-neutral-500 uppercase">
           About
         </motion.p>
@@ -24,7 +27,7 @@ export const LandingPage = () => {
           variants={heroItem}
           className="max-w-2xl text-4xl font-semibold tracking-tight md:text-5xl"
         >
-          Hi, I&apos;m Tornike —most people call me Toko.
+          Hi, I&apos;m Tornike — most people call me Toko.
         </motion.h1>
         <motion.p variants={heroItem} className="max-w-2xl text-neutral-400">
           I&apos;m a software engineer who builds full-stack applications with a
@@ -43,6 +46,10 @@ export const LandingPage = () => {
           <li>Currently a Software Engineer Intern at GoPanda</li>
           <li>Originally from Georgia, now based in Rockville, MD</li>
         </motion.ul>
+        </div>
+        <motion.div variants={heroItem}>
+          <SystemConsole />
+        </motion.div>
       </motion.section>
 
       <section
@@ -118,7 +125,7 @@ export const LandingPage = () => {
         >
           <h3 className="text-lg font-medium text-neutral-200">Selected Projects</h3>
           <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
-            {PROJECTS.map(({ name, link, description, period, stack, bullets }) => {
+            {PROJECTS.map(({ name, link, description, period, stack, bullets, demo }) => {
               const Card = link ? 'a' : 'div'
               return (
                 <Card
@@ -126,12 +133,25 @@ export const LandingPage = () => {
                   {...(link
                     ? { href: link, target: '_blank', rel: 'noopener noreferrer' }
                     : {})}
+                  onMouseMove={(e: React.MouseEvent<HTMLElement>) => {
+                    const r = e.currentTarget.getBoundingClientRect()
+                    e.currentTarget.style.setProperty('--x', `${e.clientX - r.left}px`)
+                    e.currentTarget.style.setProperty('--y', `${e.clientY - r.top}px`)
+                  }}
                   className={`group relative flex flex-col rounded-xl border p-6 transition-colors ${
                     link
                       ? 'border-emerald-800/60 hover:border-emerald-500'
                       : 'border-neutral-800 hover:border-neutral-600'
                   }`}
                 >
+                  {/* cursor spotlight */}
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 rounded-[inherit] opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+                    style={{
+                      background: `radial-gradient(320px circle at var(--x) var(--y), ${link ? 'rgba(16,185,129,0.10)' : 'rgba(255,255,255,0.06)'}, transparent 70%)`,
+                    }}
+                  />
                   {link && (
                     <span className="absolute right-4 top-4 inline-flex items-center gap-1 rounded-full border border-emerald-700/60 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-medium text-emerald-400">
                       Live
@@ -152,7 +172,7 @@ export const LandingPage = () => {
                     ))}
                   </ul>
 
-                  <div className="mt-5 flex flex-wrap gap-2">
+                  <div className="mt-5 flex flex-wrap items-center gap-2">
                     {stack.map((tech) => (
                       <span
                         key={tech}
@@ -161,6 +181,18 @@ export const LandingPage = () => {
                         {tech}
                       </span>
                     ))}
+                    {demo && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          document.getElementById('about')?.scrollIntoView({ behavior: 'smooth' })
+                          setTimeout(() => window.dispatchEvent(new Event('run-load-test')), 700) // after the scroll lands
+                        }}
+                        className="ml-auto rounded-full border border-sky-800/60 bg-sky-500/10 px-3 py-0.5 text-[11px] font-medium text-sky-300 transition-colors hover:border-sky-400"
+                      >
+                        ▶ Watch it run
+                      </button>
+                    )}
                   </div>
                 </Card>
               )
@@ -176,13 +208,7 @@ export const LandingPage = () => {
           className="mt-16"
         >
           <h3 className="text-lg font-medium text-neutral-200">Technical Skills</h3>
-          <div className="mt-4 flex flex-col gap-3">
-            {SKILLS.map(({ category, items }) => (
-              <p key={category} className="text-sm text-neutral-400">
-                <span className="font-medium text-neutral-200">{category}</span> — {items}
-              </p>
-            ))}
-          </div>
+          <SkillConstellations />
         </motion.div>
       </section>
 
@@ -210,7 +236,7 @@ export const LandingPage = () => {
               </>
             )
             const className =
-              'flex items-center gap-2 rounded-full border border-neutral-800 px-4 py-2 text-sm text-neutral-300 transition-colors hover:border-neutral-600 hover:bg-neutral-900 hover:text-white'
+              'comet-pill flex items-center gap-2 rounded-full px-4 py-2 text-sm text-neutral-300 transition-colors hover:text-white'
 
             return (
               <a key={label} href={href} target="_blank" rel="noreferrer" className={className}>
