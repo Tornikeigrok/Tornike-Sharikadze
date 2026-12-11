@@ -45,7 +45,7 @@ export const EXPERIENCE = [
     ],
   },
 ]
-
+ 
 export const PROJECTS = [
   {
     name: 'MockStack AI',
