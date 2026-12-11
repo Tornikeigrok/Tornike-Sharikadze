@@ -1,4 +1,5 @@
-import { motion } from 'framer-motion'
+import { useState } from 'react'
+import { AnimatePresence, motion } from 'framer-motion'
 import { toast } from 'sonner'
 import { EDUCATION, EXPERIENCE, PROJECTS } from '../constants/resume'
 import { SOCIAL_LINKS } from '../constants/footer'
@@ -8,6 +9,8 @@ import { SystemConsole } from '../components/SystemConsole';
 import { SkillConstellations } from '../components/SkillConstellations';
 
 export const LandingPage = () => {
+  const [demoOpen, setDemoOpen] = useState(false)
+
   return (
     <div className="isolate bg-black pt-14 text-white sm:pt-[68px]">
       <StarField />
@@ -16,7 +19,7 @@ export const LandingPage = () => {
         variants={heroContainer}
         initial="hidden"
         animate="visible"
-        className="mx-auto grid min-h-[calc(100svh-56px)] w-11/12 scroll-mt-14 content-center items-center gap-14 py-24 sm:min-h-[calc(100svh-68px)] sm:scroll-mt-[68px] md:w-10/12 xl:grid-cols-[minmax(0,1fr)_minmax(0,560px)]"
+        className="mx-auto grid min-h-[calc(100svh-56px)] w-11/12 scroll-mt-14 content-center items-center gap-14 py-24 sm:min-h-[calc(100svh-68px)] sm:scroll-mt-[68px] md:w-10/12"
       >
         <div className="flex flex-col gap-6">
         <motion.p variants={heroItem} className="text-sm tracking-widest text-neutral-500 uppercase">
@@ -47,9 +50,6 @@ export const LandingPage = () => {
           <li>Originally from Georgia, now based in Rockville, MD</li>
         </motion.ul>
         </div>
-        <motion.div variants={heroItem}>
-          <SystemConsole />
-        </motion.div>
       </motion.section>
 
       <section
@@ -138,7 +138,7 @@ export const LandingPage = () => {
                     e.currentTarget.style.setProperty('--x', `${e.clientX - r.left}px`)
                     e.currentTarget.style.setProperty('--y', `${e.clientY - r.top}px`)
                   }}
-                  className={`group relative flex flex-col rounded-xl border p-6 transition-colors ${
+                  className={`group relative flex flex-col rounded-xl border p-6 transition-colors ${demo && demoOpen ? 'md:col-span-2' : ''} ${
                     link
                       ? 'border-emerald-800/60 hover:border-emerald-500'
                       : 'border-neutral-800 hover:border-neutral-600'
@@ -184,16 +184,29 @@ export const LandingPage = () => {
                     {demo && (
                       <button
                         type="button"
-                        onClick={() => {
-                          document.getElementById('about')?.scrollIntoView({ behavior: 'smooth' })
-                          setTimeout(() => window.dispatchEvent(new Event('run-load-test')), 700) // after the scroll lands
-                        }}
+                        onClick={() => setDemoOpen((o) => !o)}
                         className="ml-auto rounded-full border border-sky-800/60 bg-sky-500/10 px-3 py-0.5 text-[11px] font-medium text-sky-300 transition-colors hover:border-sky-400"
                       >
-                        ▶ Watch it run
+                        {demoOpen ? '✕ Close' : '▶ Watch it run'}
                       </button>
                     )}
                   </div>
+
+                  <AnimatePresence>
+                    {demo && demoOpen && (
+                      <motion.div
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: 'auto', opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+                        className="overflow-hidden"
+                      >
+                        <div className="mx-auto mt-6 max-w-[640px] border-t border-neutral-800 pt-6">
+                          <SystemConsole />
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
                 </Card>
               )
             })}
