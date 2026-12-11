@@ -17,4 +17,4 @@ export const StarField = () => {
       </Canvas>
     </div>
   );
-};
+}; 
